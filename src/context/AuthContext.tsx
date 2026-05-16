@@ -1,21 +1,13 @@
-import {createContext, useContext, useState, ReactNode} from "react";
+import {createContext, useContext, useState, type ReactNode,} from "react";
+import type {AuthContextType, UserRole } from "../types/auth";
 
-type UserRole = "ADMIN" | "CASHIER" | "SUPER_ADMIN" | null;
+const AuthContext = createContext< AuthContextType | undefined >(undefined);
 
-interface AuthContextType {
-  token: string | null;
-  role: UserRole;
-  login: (token: string, role: UserRole) => void;
-  logout: () => void;
+interface AuthProviderProps {
+  children: ReactNode;
 }
 
-const AuthContext = createContext<AuthContextType | null>(null);
-
-export const AuthProvider = ({
-  children,
-}: {
-  children: ReactNode;
-}) => {
+export const AuthProvider = ({children}: AuthProviderProps) => {
   const [token, setToken] = useState<string | null>(
     localStorage.getItem("token")
   );
@@ -24,15 +16,18 @@ export const AuthProvider = ({
     localStorage.getItem("role") as UserRole
   );
 
-  const login = (token: string, role: UserRole) => {
+  const login = ( token: string, role: UserRole) => {
     localStorage.setItem("token", token);
-    localStorage.setItem("role", role || "");
+    if (role) {
+      localStorage.setItem("role", role);
+    }
 
     setToken(token);
     setRole(role);
   };
 
   const logout = () => {
+
     localStorage.removeItem("token");
     localStorage.removeItem("role");
 
@@ -42,23 +37,21 @@ export const AuthProvider = ({
 
   return (
     <AuthContext.Provider
-      value={{
-        token,
-        role,
-        login,
-        logout,
-      }}
-    >
+      value={{ token, role, login, logout,}}>
       {children}
     </AuthContext.Provider>
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
+
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
+    throw new Error(
+      "useAuth must be used within AuthProvider"
+    );
   }
 
   return context;
