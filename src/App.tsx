@@ -1,11 +1,14 @@
-import React from 'react'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import LoginPage from "./pages/auth/LoginPage";
 
-const App = () => {
+function App() {
   return (
-    <div>
-      Hello POS
-    </div>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
