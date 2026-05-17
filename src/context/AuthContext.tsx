@@ -53,6 +53,5 @@ export const useAuth = () => {
       "useAuth must be used within AuthProvider"
     );
   }
-
   return context;
 };
