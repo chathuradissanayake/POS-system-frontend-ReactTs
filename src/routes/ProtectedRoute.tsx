@@ -7,10 +7,7 @@ interface Props {
   allowedRoles: string[];
 }
 
-const ProtectedRoute = ({
-  children,
-  allowedRoles,
-}: Props) => {
+const ProtectedRoute = ({children, allowedRoles}: Props) => {
   const { token, role } = useAuth();
 
   if (!token) {
