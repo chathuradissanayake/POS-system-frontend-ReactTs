@@ -2,8 +2,9 @@ import {BrowserRouter, Routes, Route} from "react-router-dom";
 
 import LoginPage from "./pages/auth/LoginPage";
 
-import AdminDashboardPage from "./pages/admin/DashboardPage";
 import CashierDashboardPage from "./pages/cashier/DashboardPage";
+import BranchDashboardPage from "./pages/branch-manager/DashboardPage";
+import AdminDashboardPage from "./pages/admin/DashboardPage";
 import SuperAdminDashboardPage from "./pages/superAdmin/DashboardPage";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -12,6 +13,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import CashierLayout from "./layouts/CashierLayout";
 import SuperAdminLayout from "./layouts/SuperAdminLayout";
 import ProductsPage from "./pages/admin/ProductsPage";
+import BranchManagerLayout from "./layouts/BranchManagerLayout";
 
 function App() {
   return (
@@ -21,6 +23,32 @@ function App() {
 
         {/* PUBLIC */}
         <Route path="/" element={<LoginPage />} />
+
+
+
+        {/* CASHIER */}
+        <Route
+          path="/cashier"
+          element={
+            <ProtectedRoute allowedRoles={["CASHIER"]} >
+              <CashierLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="dashboard" element={<CashierDashboardPage />} />
+        </Route>
+
+        {/* BRANCH MANAGER */}
+        <Route
+          path="/branch-manager"
+          element={
+            <ProtectedRoute allowedRoles={["BRANCH_MANAGER"]} >
+              <BranchManagerLayout/>
+            </ProtectedRoute>
+          }
+        >
+          <Route path="dashboard" element={<BranchDashboardPage/>} />
+        </Route>
 
         {/* ADMIN */}
         <Route
@@ -33,18 +61,6 @@ function App() {
         >
           <Route path="dashboard" element={<AdminDashboardPage />} />
           <Route path="products" element={<ProductsPage />} />  
-        </Route>
-
-        {/* CASHIER */}
-        <Route
-          path="/cashier"
-          element={
-            <ProtectedRoute allowedRoles={["CASHIER"]} >
-              <CashierLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route path="dashboard" element={<CashierDashboardPage />} />
         </Route>
 
         {/* SUPER ADMIN */}
