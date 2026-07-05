@@ -1,5 +1,4 @@
 // src/types/auth.ts
-
 import type { User } from "./user";
 
 export interface LoginResponse {

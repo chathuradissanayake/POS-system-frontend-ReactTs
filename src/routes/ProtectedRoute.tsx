@@ -1,21 +1,29 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 import type { JSX } from "react";
+
+import { useAuth } from "../context/AuthContext";
+import type { UserRole } from "../types/user";
 
 interface Props {
   children: JSX.Element;
-  allowedRoles: string[];
+  allowedRoles: UserRole[];
 }
 
-const ProtectedRoute = ({children, allowedRoles}: Props) => {
-  const { token, role } = useAuth();
+const ProtectedRoute = ({
+  children,
+  allowedRoles,
+}: Props) => {
 
-  if (!token) {
-    return <Navigate to="/" />;
+  const { token, user } = useAuth();
+
+  // Not logged in
+  if (!token || !user) {
+    return <Navigate to="/" replace />;
   }
 
-  if (!allowedRoles.includes(role || "")) {
-    return <Navigate to="/" />;
+  // Logged in but role not allowed
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
   }
 
   return children;

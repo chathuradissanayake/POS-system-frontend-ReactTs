@@ -24,8 +24,6 @@ function App() {
         {/* PUBLIC */}
         <Route path="/" element={<LoginPage />} />
 
-
-
         {/* CASHIER */}
         <Route
           path="/cashier"

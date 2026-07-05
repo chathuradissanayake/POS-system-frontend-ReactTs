@@ -1,43 +1,67 @@
-import {createContext, useContext, useState, type ReactNode,} from "react";
-import type {AuthContextType, UserRole } from "../types/auth";
+import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 
-const AuthContext = createContext< AuthContextType | undefined >(undefined);
+import type {
+  AuthContextType,
+} from "../types/auth";
 
-interface AuthProviderProps {
+import type { User } from "../types/user";
+
+const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
+
+interface Props {
   children: ReactNode;
 }
 
-export const AuthProvider = ({children}: AuthProviderProps) => {
+export const AuthProvider = ({ children }: Props) => {
+
   const [token, setToken] = useState<string | null>(
     localStorage.getItem("token")
   );
 
-  const [role, setRole] = useState<UserRole>(
-    localStorage.getItem("role") as UserRole
-  );
-
-  const login = ( token: string, role: UserRole) => {
-    localStorage.setItem("token", token);
-    if (role) {
-      localStorage.setItem("role", role);
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const stored = localStorage.getItem("user");
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
     }
+  });
+
+  const login = (token: string, user: User) => {
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
 
     setToken(token);
-    setRole(role);
+    setUser(user);
   };
 
   const logout = () => {
-
     localStorage.removeItem("token");
-    localStorage.removeItem("role");
+    localStorage.removeItem("user");
 
     setToken(null);
-    setRole(null);
+    setUser(null);
   };
+
+
 
   return (
     <AuthContext.Provider
-      value={{ token, role, login, logout,}}>
+      value={{
+        token,
+        user,
+        login,
+        logout,
+        isAuthenticated: !!token,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -53,5 +77,6 @@ export const useAuth = () => {
       "useAuth must be used within AuthProvider"
     );
   }
+
   return context;
 };
