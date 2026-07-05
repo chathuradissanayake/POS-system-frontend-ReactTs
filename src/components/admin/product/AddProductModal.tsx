@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import api from "../../api/axios";
+import api from "../../../api/axios";
 
-import Modal from "../common/Modal";
+import Modal from "../../common/Modal";
 
 interface Props {
   isOpen: boolean;

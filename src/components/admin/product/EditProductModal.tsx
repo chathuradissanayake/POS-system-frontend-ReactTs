@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import api from "../../api/axios";
-import Modal from "../common/Modal";
+import api from "../../../api/axios";
+import Modal from "../../common/Modal";
 
 interface Props {
   isOpen: boolean;
@@ -10,7 +10,7 @@ interface Props {
     id: string;
     name: string;
     category: string;
-    company: string;
+    brand: string;
     price: number;
     quantity: number;
     barcode: string;
@@ -21,7 +21,7 @@ const EditProductModal = ({ isOpen, onClose, onSuccess, product }: Props) => {
   const [formData, setFormData] = useState({
     name: "",
     category: "",
-    company: "",
+    brand: "",
     price: "",
     quantity: "",
     barcode: "",
@@ -34,7 +34,7 @@ const EditProductModal = ({ isOpen, onClose, onSuccess, product }: Props) => {
       setFormData({
         name: product.name,
         category: product.category,
-        company: product.company,
+        brand: product.brand,
         price: product.price.toString(),
         quantity: product.quantity.toString(),
         barcode: product.barcode,
@@ -92,9 +92,9 @@ const EditProductModal = ({ isOpen, onClose, onSuccess, product }: Props) => {
 
         <input
           type="text"
-          name="company"
-          placeholder="Company"
-          value={formData.company}
+          name="brand"
+          placeholder="Brand"
+          value={formData.brand}
           className="w-full border p-3 rounded-lg"
           onChange={handleChange}
         />

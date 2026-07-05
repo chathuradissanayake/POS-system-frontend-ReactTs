@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import type { Product } from "../../types/product";
-import AddProductModal from "../../components/product/AddProductModal";
+import AddProductModal from "../../components/admin/product/AddProductModal";
 import DataTable from "../../components/common/DataTable"; // Import DataTable
-import EditProductModal from "../../components/product/EditProductModal";
-import DeleteProductModal from "../../components/product/DeleteProductModal";
+import EditProductModal from "../../components/admin/product/EditProductModal";
+import DeleteProductModal from "../../components/admin/product/DeleteProductModal";
 
 type EditProduct = {
   id: string;
   name: string;
   category: string;
-  company: string;
+  brand: string;
   price: number;
   quantity: number;
   barcode: string;
@@ -118,7 +118,7 @@ const ProductsPage = () => {
   const columns = [
     { header: "Name", accessor: "name" },
     { header: "Category", accessor: "category" },
-    { header: "Company", accessor: "company" },
+    { header: "Brand", accessor: "brand" },
     { header: "Price", accessor: "price", render: (row: Product) => `Rs. ${row.price}` },
     { header: "Quantity", accessor: "quantity" },
     { header: "Barcode", accessor: "barcode" },
