@@ -3,6 +3,7 @@ export interface Product {
   name: string;
   category: string;
   company: string;
+  brand: string;
   price: number;
   quantity: number;
   barcode: string;

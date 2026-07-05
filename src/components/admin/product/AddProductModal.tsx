@@ -1,7 +1,5 @@
 import { useState } from "react";
-
 import api from "../../../api/axios";
-
 import Modal from "../../common/Modal";
 
 interface Props {
@@ -19,7 +17,7 @@ const AddProductModal = ({
   const [formData, setFormData] = useState({
     name: "",
     category: "",
-    company: "",
+    brand: "",
     price: "",
     quantity: "",
     barcode: "",
@@ -94,8 +92,8 @@ const AddProductModal = ({
 
         <input
           type="text"
-          name="company"
-          placeholder="Company"
+          name="brand"
+          placeholder="Brand"
           className="w-full border p-3 rounded-lg"
           onChange={handleChange}
         />

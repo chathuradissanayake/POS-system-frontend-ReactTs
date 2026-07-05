@@ -14,6 +14,7 @@ interface Props {
     price: number;
     quantity: number;
     barcode: string;
+    imageUrls: string[];
   } | null; // The product to edit, or null if no product is selected
 }
 
