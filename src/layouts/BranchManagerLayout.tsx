@@ -32,15 +32,15 @@ const BranchManagerLayout = () => {
 
         <nav className="space-y-3">
 
-          <NavLink to="/branch/dashboard" className={navClass}>
+          <NavLink to="/branch-manager/dashboard" className={navClass}>
             <FaChartBar /> Dashboard
           </NavLink>
 
-          <NavLink to="/branch/products" className={navClass}>
+          <NavLink to="/branch-manager/products" className={navClass}>
             <FaBox /> Products
           </NavLink>
 
-          <NavLink to="/branch/cashiers" className={navClass}>
+          <NavLink to="/branch-manager/cashiers" className={navClass}>
             <FaUsers /> Cashiers
           </NavLink>
 
