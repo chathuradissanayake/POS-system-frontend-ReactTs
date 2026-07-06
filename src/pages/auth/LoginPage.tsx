@@ -21,11 +21,10 @@ const LoginPage = () => {
 
       console.log("LOGIN RESPONSE:", response.data);
 
-      const token = response.data.token;
-      const user = response.data.user ?? response.data; // fallback fix
+      const { token, user } = response.data;
 
       if (!token || !user) {
-        throw new Error("Invalid login response");
+        throw new Error("Invalid login response from server");
       }
 
       login(token, user);
@@ -48,8 +47,8 @@ const LoginPage = () => {
       }
 
     } catch (error) {
+      console.error("Login failed:", error);
       alert("Login failed");
-      console.error(error);
     }
   };
 
