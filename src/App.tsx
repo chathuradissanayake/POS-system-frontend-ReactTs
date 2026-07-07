@@ -11,6 +11,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminLayout from "./layouts/AdminLayout";
 import CashierLayout from "./layouts/CashierLayout";
 import SuperAdminLayout from "./layouts/SuperAdminLayout";
+import ProductsPage from "./pages/admin/ProductsPage";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
           }
         >
           <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="products" element={<ProductsPage />} />  
         </Route>
 
         {/* CASHIER */}
