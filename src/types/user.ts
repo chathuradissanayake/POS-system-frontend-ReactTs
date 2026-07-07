@@ -7,6 +7,7 @@ export type UserRole =  | "SUPER_ADMIN"  | "ADMIN"  | "BRANCH_MANAGER"  | "CASHI
 export interface User {
   userId: string;
   email: string;
+  name: string;
   role: UserRole;
   company?: Company;
   branch?: Branch;
