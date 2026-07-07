@@ -1,51 +1,26 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
 import type { Product } from "../../types/product";
 
-import AddProductModal from "../../components/admin/product/AddProductModal";
-import EditProductModal from "../../components/admin/product/EditProductModal";
-import DeleteProductModal from "../../components/admin/product/DeleteProductModal";
-
 import DataTable from "../../components/common/DataTable";
-
-type EditProduct = {
-  id: string;
-  name: string;
-  category: string;
-  branchId: string;
-  brand: string;
-  price: number;
-  quantity: number;
-  barcode: string;
-  imageUrls: string[];
-};
-
-type Branch = {
-  id: string;
-  branchName: string;
-};
+import AddProductModal from "../../components/admin/product/AddProductModal";
 
 const ProductsPage = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [branches, setBranches] = useState<Branch[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const navigate = useNavigate();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [search, setSearch] = useState("");
 
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [tableLoading, setTableLoading] = useState(false);
 
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-
-  const [selectedProduct, setSelectedProduct] = useState<EditProduct | null>(null);
-
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   // -----------------------------
-  // Load products
+  // LOAD PRODUCTS
   // -----------------------------
   const loadProducts = async (category?: string) => {
     try {
@@ -62,13 +37,10 @@ const ProductsPage = () => {
       console.error("Failed to load products:", err);
     } finally {
       setTableLoading(false);
-      setInitialLoading(false);
+      setLoading(false);
     }
   };
 
-  // -----------------------------
-  // Load categories
-  // -----------------------------
   const loadCategories = async () => {
     try {
       const res = await api.get("/products/categories");
@@ -79,89 +51,52 @@ const ProductsPage = () => {
   };
 
   // -----------------------------
-  // Load branches
-  // -----------------------------
-  const loadBranches = async () => {
-    try {
-      const res = await api.get("/branches");
-      setBranches(res.data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // -----------------------------
-  // Branch map
-  // -----------------------------
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const branchMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    branches.forEach((b) => {
-      map[b.id] = b.branchName;
-    });
-    return map;
-  }, [branches]);
-
-  
-  const mapToEdit = (product: Product): EditProduct => ({
-    id: String(product.id),
-    name: product.name,
-    category: product.category,
-    branchId: product.branch?.branchId ? String(product.branch.branchId) : "",
-    brand: product.brand,
-    price: product.price,
-    quantity: product.quantity,
-    barcode: product.barcode,
-    imageUrls: product.imageUrls ?? [],
-  });
-
-  // -----------------------------
-  // Init
+  // INIT
   // -----------------------------
   useEffect(() => {
     const init = async () => {
-      await Promise.all([
-        loadProducts(),
-        loadCategories(),
-        loadBranches(),
-      ]);
+      await Promise.all([loadProducts(), loadCategories()]);
     };
 
-    init();
+    void init();
   }, []);
 
   // -----------------------------
-  // Filter
+  // FILTER
   // -----------------------------
-  const filteredProducts = products.filter((p) => {
+  const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return (
-      p.name.toLowerCase().includes(q) ||
-      p.barcode.toLowerCase().includes(q)
-    );
-  });
+
+    return products.filter((p) => {
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.barcode.toLowerCase().includes(q)
+      );
+    });
+  }, [products, search]);
 
   // -----------------------------
-  // Edit
-  // -----------------------------
-  const handleEdit = (product: Product) => {
-    setSelectedProduct(mapToEdit(product));
-    setIsEditModalOpen(true);
-  };
-
-  // -----------------------------
-  // Columns
+  // COLUMNS
   // -----------------------------
   const columns = [
     { header: "Name", accessor: "name" },
     { header: "Category", accessor: "category" },
     { header: "Brand", accessor: "brand" },
-
+    { header: "Status", accessor: "status" },
     {
       header: "Branch",
       accessor: "branch",
       render: (row: Product) => row.branch?.branchName || "-",
     },
+
+    {
+      header: "Price",
+      accessor: "price",
+      render: (row: Product) => `Rs. ${row.price}`,
+    },
+
+    { header: "Qty", accessor: "quantity" },
+    { header: "Barcode", accessor: "barcode" },
 
     {
       header: "Image",
@@ -178,44 +113,20 @@ const ProductsPage = () => {
     },
 
     {
-      header: "Price",
-      accessor: "price",
-      render: (row: Product) => `Rs. ${row.price}`,
-    },
-
-    { header: "Qty", accessor: "quantity" },
-    { header: "Barcode", accessor: "barcode" },
-
-    {
-      header: "Actions",
-      accessor: "actions",
+      header: "Action",
+      accessor: "action",
       render: (row: Product) => (
-        <div className="flex gap-2">
-          <button
-            onClick={() => handleEdit(row)}
-            className="bg-blue-500 text-white px-3 py-1 rounded"
-          >
-            Edit
-          </button>
-
-          <button
-            onClick={() => {
-              setProductToDelete(row);
-              setIsDeleteModalOpen(true);
-            }}
-            className="bg-red-500 text-white px-3 py-1 rounded"
-          >
-            Delete
-          </button>
-        </div>
+        <button
+          onClick={() => navigate(`/admin/products/${row.id}`)}
+          className="bg-blue-600 text-white px-3 py-1 rounded"
+        >
+          Details
+        </button>
       ),
     },
   ];
 
-  // -----------------------------
-  // Loading
-  // -----------------------------
-  if (initialLoading) {
+  if (loading) {
     return <div className="p-6">Loading products...</div>;
   }
 
@@ -226,7 +137,7 @@ const ProductsPage = () => {
         <h1 className="text-3xl font-bold">Products</h1>
 
         <button
-          onClick={() => setIsAddModalOpen(true)}
+          onClick={() => setIsAddOpen(true)}
           className="bg-black text-white px-4 py-2 rounded-lg"
         >
           Add Product
@@ -241,7 +152,7 @@ const ProductsPage = () => {
             setSelectedCategory(e.target.value);
             loadProducts(e.target.value);
           }}
-          className="border p-3 rounded-lg bg-white"
+          className="border p-3 rounded-lg"
         >
           <option value="ALL">All Categories</option>
           {categories.map((c) => (
@@ -252,10 +163,9 @@ const ProductsPage = () => {
         </select>
 
         <input
-          type="text"
-          placeholder="Search name or barcode..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search..."
           className="border p-3 rounded-lg w-80"
         />
       </div>
@@ -263,35 +173,16 @@ const ProductsPage = () => {
       {/* TABLE */}
       <DataTable
         columns={columns}
-        data={filteredProducts}
+        data={filtered}
         loading={tableLoading}
         itemsPerPage={10}
       />
 
-      {/* MODALS */}
+      {/* ADD MODAL */}
       <AddProductModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
         onSuccess={() => loadProducts(selectedCategory)}
-      />
-
-      <EditProductModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        onSuccess={() => loadProducts(selectedCategory)}
-        product={selectedProduct}
-      />
-
-      <DeleteProductModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={async () => {
-          if (!productToDelete) return;
-          await api.delete(`/products/${productToDelete.id}`);
-          await loadProducts(selectedCategory);
-          setIsDeleteModalOpen(false);
-        }}
-        productName={productToDelete?.name || ""}
       />
     </div>
   );
