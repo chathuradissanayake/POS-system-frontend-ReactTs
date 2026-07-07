@@ -30,6 +30,8 @@ const LoginPage = () => {
         navigate("/admin/dashboard");
       } else if (role === "CASHIER") {
         navigate("/cashier/dashboard");
+      } else if (role === "BRANCH_MANAGER") {
+        navigate("/branch-manager/dashboard");
       } else if (role === "SUPER_ADMIN") {
         navigate("/super-admin/dashboard");
       }
