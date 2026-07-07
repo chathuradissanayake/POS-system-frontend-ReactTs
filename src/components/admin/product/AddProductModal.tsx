@@ -14,8 +14,8 @@ interface Props {
 }
 
 const AddProductModal = ({ isOpen, onClose, onSuccess }: Props) => {
-  const [branches, setBranches] = useState<Branch[]>([]);
 
+  const [branches, setBranches] = useState<Branch[]>([]);
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -28,9 +28,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess }: Props) => {
     imageInput: "", // temp input for image URL
   });
 
-  // -------------------------
+  
   // Load branches
-  // -------------------------
+  
   useEffect(() => {
     const fetchBranches = async () => {
       try {
@@ -46,9 +46,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess }: Props) => {
     }
   }, [isOpen]);
 
-  // -------------------------
+
   // Input change
-  // -------------------------
+ 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -58,9 +58,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess }: Props) => {
     });
   };
 
-  // -------------------------
+  
   // Add image URL
-  // -------------------------
+ 
   const addImageUrl = () => {
     if (!formData.imageInput.trim()) return;
 
@@ -78,9 +78,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess }: Props) => {
     });
   };
 
-  // -------------------------
+  
   // Submit
-  // -------------------------
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 

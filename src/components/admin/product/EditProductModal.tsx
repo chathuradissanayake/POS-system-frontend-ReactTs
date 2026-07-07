@@ -19,14 +19,8 @@ interface Props {
   } | null;
 }
 
-const EditProductModal = ({
-  isOpen,
-  onClose,
-  onSuccess,
-  product,
-}: Props) => {
+const EditProductModal = ({ isOpen, onClose, onSuccess, product}: Props) => {
   
-
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -39,10 +33,8 @@ const EditProductModal = ({
   });
 
 
-
-  // -----------------------------
   // Sync product → form (SAFE FIX)
-  // -----------------------------
+
   useEffect(() => {
     if (!isOpen || !product) return;
 
@@ -62,9 +54,9 @@ const EditProductModal = ({
     return () => cancelAnimationFrame(frameId);
   }, [product, isOpen]);
 
-  // -----------------------------
+
   // Handle input
-  // -----------------------------
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -74,9 +66,9 @@ const EditProductModal = ({
     }));
   };
 
-  // -----------------------------
+ 
   // Image handling
-  // -----------------------------
+
   const addImage = () => {
     if (!formData.imageInput.trim()) return;
 
@@ -94,9 +86,9 @@ const EditProductModal = ({
     }));
   };
 
-  // -----------------------------
+ 
   // Submit
-  // -----------------------------
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 

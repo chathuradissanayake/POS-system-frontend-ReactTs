@@ -14,31 +14,41 @@ const LoginPage = () => {
 
   const handleLogin = async () => {
     try {
-      const response = await api.post(
-        "/auth/admin/login",
-        {
-          email,
-          password,
-        }
-      );
+      const response = await api.post("/auth/admin/login", {
+        email,
+        password,
+      });
 
-      const { token, role } = response.data;
+      console.log("LOGIN RESPONSE:", response.data);
 
-      login(token, role);
+      const { token, user } = response.data;
 
-      if (role === "ADMIN") {
-        navigate("/admin/dashboard");
-      } else if (role === "CASHIER") {
-        navigate("/cashier/dashboard");
-      } else if (role === "BRANCH_MANAGER") {
-        navigate("/branch-manager/dashboard");
-      } else if (role === "SUPER_ADMIN") {
-        navigate("/super-admin/dashboard");
+      if (!token || !user) {
+        throw new Error("Invalid login response from server");
+      }
+
+      login(token, user);
+
+      switch (user.role) {
+        case "SUPER_ADMIN":
+          navigate("/super-admin/dashboard");
+          break;
+        case "ADMIN":
+          navigate("/admin/dashboard");
+          break;
+        case "BRANCH_MANAGER":
+          navigate("/branch-manager/dashboard");
+          break;
+        case "CASHIER":
+          navigate("/cashier/dashboard");
+          break;
+        default:
+          navigate("/");
       }
 
     } catch (error) {
+      console.error("Login failed:", error);
       alert("Login failed");
-      console.error(error);
     }
   };
 

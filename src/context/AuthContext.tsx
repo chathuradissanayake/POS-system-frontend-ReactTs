@@ -1,57 +1,104 @@
-import {createContext, useContext, useState, type ReactNode,} from "react";
-import type {AuthContextType, UserRole } from "../types/auth";
+/* eslint-disable react-refresh/only-export-components */
+import {
+  createContext,
+  useContext,
+  useState,
+  useMemo,
+  type ReactNode,
+} from "react";
 
-const AuthContext = createContext< AuthContextType | undefined >(undefined);
+import type { User } from "../types/user";
 
-interface AuthProviderProps {
+export interface AuthContextType {
+  token: string | null;
+  user: User | null;
+  isAuthenticated: boolean;
+
+  login: (token: string, user: User) => void;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+interface Props {
   children: ReactNode;
 }
 
-export const AuthProvider = ({children}: AuthProviderProps) => {
-  const [token, setToken] = useState<string | null>(
-    localStorage.getItem("token")
-  );
+export const AuthProvider = ({ children }: Props) => {
+  // -----------------------------
+  // TOKEN
+  // -----------------------------
+  const [token, setToken] = useState<string | null>(() => {
+    return localStorage.getItem("token");
+  });
 
-  const [role, setRole] = useState<UserRole>(
-    localStorage.getItem("role") as UserRole
-  );
-
-  const login = ( token: string, role: UserRole) => {
-    localStorage.setItem("token", token);
-    if (role) {
-      localStorage.setItem("role", role);
+  // -----------------------------
+  // USER (safe parse)
+  // -----------------------------
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const stored = localStorage.getItem("user");
+      return stored ? (JSON.parse(stored) as User) : null;
+    } catch {
+      localStorage.removeItem("user");
+      return null;
     }
+  });
+
+  // -----------------------------
+  // LOGIN
+  // -----------------------------
+  const login = (token: string, user: User) => {
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
 
     setToken(token);
-    setRole(role);
+    setUser(user);
   };
 
+  // -----------------------------
+  // LOGOUT
+  // -----------------------------
   const logout = () => {
-
     localStorage.removeItem("token");
-    localStorage.removeItem("role");
+    localStorage.removeItem("user");
 
     setToken(null);
-    setRole(null);
+    setUser(null);
+  };
+
+  // -----------------------------
+  // DERIVED STATE (optimized)
+  // -----------------------------
+  const isAuthenticated = useMemo(() => !!token, [token]);
+
+  // -----------------------------
+  // CONTEXT VALUE
+  // -----------------------------
+  const value: AuthContextType = {
+    token,
+    user,
+    isAuthenticated,
+    login,
+    logout,
   };
 
   return (
-    <AuthContext.Provider
-      value={{ token, role, login, logout,}}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
+// -----------------------------
+// HOOK
+// -----------------------------
 export const useAuth = () => {
-
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used within AuthProvider"
-    );
+    throw new Error("useAuth must be used within AuthProvider");
   }
+
   return context;
 };

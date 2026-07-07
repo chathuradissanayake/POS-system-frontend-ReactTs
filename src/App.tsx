@@ -11,9 +11,13 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 
 import AdminLayout from "./layouts/AdminLayout";
 import CashierLayout from "./layouts/CashierLayout";
+
 import SuperAdminLayout from "./layouts/SuperAdminLayout";
-import ProductsPage from "./pages/admin/ProductsPage";
+import AdminProductsPage from "./pages/admin/ProductsPage";
+
 import BranchManagerLayout from "./layouts/BranchManagerLayout";
+import BranchManagerProductsPage from "./pages/branch-manager/ProductsPage";
+import ProductDetailsPage from "./pages/ProductDetailsPage";
 
 function App() {
   return (
@@ -23,7 +27,7 @@ function App() {
 
         {/* PUBLIC */}
         <Route path="/" element={<LoginPage />} />
-
+        
 
 
         {/* CASHIER */}
@@ -36,6 +40,7 @@ function App() {
           }
         >
           <Route path="dashboard" element={<CashierDashboardPage />} />
+          <Route path="products/:id" element={<ProductDetailsPage/>} />
         </Route>
 
         {/* BRANCH MANAGER */}
@@ -48,6 +53,9 @@ function App() {
           }
         >
           <Route path="dashboard" element={<BranchDashboardPage/>} />
+          <Route path="products" element={<BranchManagerProductsPage/>} />
+          <Route path="products/:id" element={<ProductDetailsPage/>} />
+          
         </Route>
 
         {/* ADMIN */}
@@ -60,7 +68,9 @@ function App() {
           }
         >
           <Route path="dashboard" element={<AdminDashboardPage />} />
-          <Route path="products" element={<ProductsPage />} />  
+          <Route path="products" element={<AdminProductsPage />} /> 
+          <Route path="products/:id" element={<ProductDetailsPage/>} />
+          
         </Route>
 
         {/* SUPER ADMIN */}
@@ -75,6 +85,7 @@ function App() {
           }
         >
           <Route path="dashboard" element={<SuperAdminDashboardPage />} />
+          <Route path="products/:id" element={<ProductDetailsPage/>} />
         </Route>
 
       </Routes>
