@@ -64,8 +64,6 @@ const ProductsPage = () => {
   };
 
   
-  // INIT
-  
   useEffect(() => {
     const init = async () => {
       await Promise.all([loadProducts(), loadCategories()]);
